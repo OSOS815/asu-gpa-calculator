@@ -1,0 +1,1815 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FCIS GPA Calculator — ASU</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap"
+    rel="stylesheet">
+  <style>
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    :root {
+      /* Tech-focused Palette matching the FCIS Logo */
+      --bg: #f1f5f9;
+      --surface: #ffffff;
+      --surface-2: #f8fafc;
+      --border: #cbd5e1;
+      --border-light: #e2e8f0;
+      --text-primary: #0f172a;
+      --text-secondary: #475569;
+      --text-muted: #94a3b8;
+
+      --accent: #25463f;
+      /* Matched to logo's dark green/teal */
+      --accent-light: #e6f0ed;
+      --accent-dark: #152b26;
+
+      --danger: #dc2626;
+      --danger-light: #fef2f2;
+      --shadow: 0 1px 3px rgba(15, 23, 42, 0.05);
+      --shadow-lg: 0 10px 25px -5px rgba(15, 23, 42, 0.1);
+
+      /* Sharper, tech-style corners */
+      --radius: 8px;
+      --radius-sm: 4px;
+
+      --font-main: 'Inter', sans-serif;
+      --font-code: 'JetBrains Mono', monospace;
+    }
+
+    body {
+      font-family: var(--font-main);
+      background: var(--bg);
+      color: var(--text-primary);
+      min-height: 100vh;
+      padding: 2.5rem 1rem 4rem;
+      max-width: 900px;
+      margin: 0 auto;
+    }
+
+    /* HEADER */
+    .header {
+      text-align: center;
+      margin-bottom: 2.5rem;
+    }
+
+    .faculty-logo {
+      width: 120px;
+      height: auto;
+      margin: 0 auto 1.25rem;
+      display: block;
+      mix-blend-mode: multiply;
+      /* Blends the JPG white background perfectly into the page */
+    }
+
+    .header-badge {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: .15em;
+      text-transform: uppercase;
+      color: var(--accent);
+      background: var(--accent-light);
+      border: 1px solid #b2cec5;
+      border-radius: 4px;
+      padding: 4px 12px;
+      margin-bottom: 0.75rem;
+      font-family: var(--font-code);
+    }
+
+    h1 {
+      font-size: clamp(1.8rem, 5vw, 2.5rem);
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--text-primary);
+      line-height: 1.2;
+    }
+
+    h1 span {
+      color: var(--accent);
+    }
+
+    .subtitle {
+      margin-top: .5rem;
+      font-size: 14px;
+      color: var(--text-secondary);
+    }
+
+    .student-name {
+      display: inline-block;
+      margin-top: 1rem;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-primary);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 6px 16px;
+      box-shadow: var(--shadow);
+    }
+
+    /* UPLOAD AREA */
+    .upload-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.5rem;
+      text-align: center;
+      margin-bottom: 1.5rem;
+      box-shadow: var(--shadow);
+    }
+
+    .upload-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1rem;
+      text-align: left;
+      margin-top: 1rem;
+    }
+
+    .upload-box {
+      background: var(--surface-2);
+      padding: 1.25rem;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-light);
+    }
+
+    .upload-box h3 {
+      font-size: 14px;
+      margin-bottom: 0.5rem;
+      color: var(--text-primary);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .upload-box p {
+      font-size: 13px;
+      color: var(--text-secondary);
+      margin-bottom: 1rem;
+      line-height: 1.5;
+    }
+
+    .upload-box a {
+      color: var(--accent);
+      font-weight: 600;
+      text-decoration: none;
+      border-bottom: 1px solid var(--accent);
+    }
+
+    .file-input-wrapper {
+      position: relative;
+      overflow: hidden;
+      display: inline-block;
+      width: 100%;
+    }
+
+    .btn-upload {
+      font-family: var(--font-main);
+      font-size: 13px;
+      font-weight: 600;
+      width: 100%;
+      color: var(--surface);
+      background: var(--text-primary);
+      border: none;
+      border-radius: var(--radius-sm);
+      padding: 0.75rem 1rem;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+
+    .btn-upload.secondary {
+      background: var(--accent);
+    }
+
+    .btn-upload:hover {
+      background: #000;
+    }
+
+    .btn-upload.secondary:hover {
+      background: var(--accent-dark);
+    }
+
+    .file-input-wrapper input[type=file] {
+      font-size: 100px;
+      position: absolute;
+      left: 0;
+      top: 0;
+      opacity: 0;
+      cursor: pointer;
+      width: 100%;
+      height: 100%;
+    }
+
+    .container {
+      display: grid;
+      gap: 1.5rem;
+    }
+
+    /* MAIN GPA DASHBOARD */
+    .gpa-card {
+      background: var(--accent);
+      border-radius: var(--radius);
+      padding: 2rem 2.5rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1.5rem;
+      box-shadow: var(--shadow-lg);
+      flex-wrap: wrap;
+      color: white;
+    }
+
+    .gpa-main {
+      display: flex;
+      align-items: baseline;
+      gap: .5rem;
+    }
+
+    .gpa-value {
+      font-family: var(--font-code);
+      font-size: clamp(3rem, 8vw, 4rem);
+      line-height: 1;
+      transition: transform .3s ease;
+      display: inline-block;
+      font-weight: 700;
+    }
+
+    .gpa-denom {
+      font-family: var(--font-code);
+      font-size: 1.25rem;
+      color: rgba(255, 255, 255, 0.6);
+    }
+
+    .gpa-meta {
+      display: flex;
+      flex-direction: column;
+      gap: .25rem;
+    }
+
+    .gpa-letter {
+      font-family: var(--font-code);
+      font-size: 2.5rem;
+      line-height: 1;
+      color: #a7f3d0;
+      font-weight: 700;
+    }
+
+    .gpa-standing {
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+      color: rgba(255, 255, 255, 0.8);
+    }
+
+    .gpa-stats {
+      display: flex;
+      gap: 2rem;
+      margin-left: auto;
+    }
+
+    .stat-box {
+      text-align: center;
+    }
+
+    .stat-num {
+      font-family: var(--font-code);
+      font-size: 1.5rem;
+      display: block;
+      font-weight: 700;
+    }
+
+    .stat-label {
+      font-size: 10px;
+      font-weight: 600;
+      color: rgba(255, 255, 255, 0.6);
+      text-transform: uppercase;
+      letter-spacing: .08em;
+    }
+
+    .gpa-bar-wrap {
+      width: 100%;
+      height: 6px;
+      background: rgba(255, 255, 255, 0.1);
+      border-radius: 10px;
+      overflow: hidden;
+      margin-top: 1rem;
+    }
+
+    .gpa-bar {
+      height: 100%;
+      border-radius: 10px;
+      background: #34d399;
+      transition: width .5s cubic-bezier(.34, 1.2, .64, 1);
+    }
+
+    /* RETAKE NOTICE BANNER (BUTTON-STYLE ALIGNED LEFT) */
+    .retake-banner {
+      display: flex;
+      flex-direction: column;
+      justify-self: start;
+      background: #fffbeb;
+      border: 1px solid #fcd34d;
+      border-radius: 30px;
+      font-size: 12px;
+      color: #92400e;
+      line-height: 1.5;
+      overflow: hidden;
+      box-shadow: 0 2px 5px rgba(252, 211, 77, 0.4);
+      transition: all 0.3s ease;
+    }
+
+    .retake-banner.open {
+      justify-self: stretch;
+      border-radius: var(--radius-sm);
+      box-shadow: none;
+      font-size: 13px;
+    }
+
+    .retake-banner-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      padding: 0.4rem 1.25rem;
+      cursor: pointer;
+      user-select: none;
+      transition: background 0.2s;
+    }
+
+    .retake-banner.open .retake-banner-header {
+      padding: 1rem;
+      background: #fef3c7;
+    }
+
+    .retake-header-left {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-weight: 600;
+    }
+
+    .retake-chevron {
+      transition: transform 0.2s;
+      font-size: 16px;
+      margin-left: 0.5rem;
+    }
+
+    .retake-banner-details {
+      display: none;
+      padding: 1rem;
+      border-top: 1px dashed #fcd34d;
+      background: #fffbeb;
+    }
+
+    .retake-banner.open .retake-chevron {
+      transform: rotate(-180deg);
+    }
+
+    .retake-banner.open .retake-banner-details {
+      display: block;
+    }
+
+    .retake-banner strong {
+      font-weight: 700;
+    }
+
+    /* SEMESTER BLOCK */
+    .sem-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+
+    .sem-header {
+      display: flex;
+      align-items: center;
+      gap: .75rem;
+      padding: 1rem 1.25rem;
+      background: var(--surface-2);
+      border-bottom: 1px solid var(--border-light);
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .sem-header.projected-header {
+      background: #f0fdf4;
+      border-bottom: 1px solid #a7f3d0;
+    }
+
+    .sem-header:hover {
+      background: #f1f5f9;
+    }
+
+    .sem-header.projected-header:hover {
+      background: #d1fae5;
+    }
+
+    .sem-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--text-primary);
+      flex-shrink: 0;
+    }
+
+    .sem-header.projected-header .sem-dot {
+      background: #059669;
+    }
+
+    .sem-title {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text-primary);
+      flex: 1;
+    }
+
+    .sem-gpa-badge {
+      font-family: var(--font-code);
+      font-size: 12px;
+      font-weight: 700;
+      border-radius: var(--radius-sm);
+      padding: 4px 10px;
+    }
+
+    .sem-toggle {
+      font-size: 14px;
+      color: var(--text-muted);
+      transition: transform .2s;
+    }
+
+    .sem-card.collapsed .sem-toggle {
+      transform: rotate(-90deg);
+    }
+
+    .sem-body {
+      overflow: hidden;
+      transition: max-height .3s ease;
+    }
+
+    .sem-card.collapsed .sem-body {
+      max-height: 0 !important;
+    }
+
+    /* TABLE */
+    .courses-table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    .courses-table thead th {
+      padding: 0.75rem 1.25rem;
+      font-size: 10px;
+      font-weight: 700;
+      color: var(--text-secondary);
+      text-transform: uppercase;
+      letter-spacing: .08em;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .courses-table thead th:last-child {
+      text-align: center;
+    }
+
+    .course-row td {
+      padding: 0.75rem 1.25rem;
+      border-bottom: 1px solid var(--border-light);
+      font-size: 13px;
+      vertical-align: middle;
+    }
+
+    .course-row:last-child td {
+      border-bottom: none;
+    }
+
+    .course-row:hover td {
+      background: var(--surface-2);
+    }
+
+    .course-row.superseded td {
+      opacity: .4;
+    }
+
+    .course-row.manually-excluded td {
+      opacity: .4;
+    }
+
+    .superseded-label {
+      font-size: 9px;
+      font-weight: 700;
+      letter-spacing: .05em;
+      text-transform: uppercase;
+      color: #92400e;
+      background: #fef3c7;
+      border: 1px solid #fcd34d;
+      border-radius: 4px;
+      padding: 2px 6px;
+      margin-left: 6px;
+      vertical-align: middle;
+      white-space: nowrap;
+    }
+
+    /* PROJECTED COURSE SQUARES (ONGOING CLASSES) */
+    .projected-list {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 1.25rem;
+      padding: 1.5rem;
+      background: var(--surface);
+    }
+
+    .proj-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      transition: all 0.2s;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      border-left: 3px solid var(--accent);
+    }
+
+    .proj-card:hover {
+      border-color: var(--accent);
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.08);
+      transform: translateY(-2px);
+    }
+
+    .proj-card.open {
+      border-color: var(--accent);
+    }
+
+    .proj-card.superseded {
+      opacity: 0.5;
+      border-left-color: var(--border);
+    }
+
+    .proj-header {
+      padding: 1.25rem 1rem;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      gap: 0.75rem;
+      user-select: none;
+      transition: background 0.2s;
+      flex: 1;
+    }
+
+    .proj-header:hover {
+      background: var(--surface-2);
+    }
+
+    .proj-title-area {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .proj-title {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-primary);
+      line-height: 1.4;
+    }
+
+    .proj-chevron {
+      font-size: 16px;
+      color: var(--text-muted);
+      transition: transform 0.2s;
+      margin-top: 0.25rem;
+    }
+
+    .proj-card.open .proj-chevron {
+      transform: rotate(-180deg);
+      color: var(--accent);
+    }
+
+    .proj-body {
+      display: none;
+      padding: 1.25rem 1rem;
+      border-top: 1px solid var(--border-light);
+      background: var(--bg);
+    }
+
+    .proj-card.open .proj-body {
+      display: block;
+    }
+
+    .yw-banner {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 1rem 0.75rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+    }
+
+    .yw-stat {
+      font-family: var(--font-code);
+      font-size: 12px;
+      color: var(--text-secondary);
+    }
+
+    .yw-stat strong {
+      color: var(--text-primary);
+      font-size: 14px;
+    }
+
+    .yw-final-input {
+      display: flex;
+      flex-direction: row;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      font-size: 12px;
+      color: var(--text-secondary);
+      font-weight: 600;
+      width: 100%;
+      box-sizing: border-box;
+      background: #fff;
+      padding: 0.75rem;
+      border-radius: 6px;
+      border: 1px solid #b7d9c9;
+    }
+
+    .yw-final-input input {
+      font-family: var(--font-code);
+      font-size: 14px;
+      font-weight: 700;
+      padding: 6px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      text-align: center;
+      outline: none;
+      transition: border-color 0.2s;
+      color: var(--accent);
+      background: var(--surface-2);
+    }
+
+    .yw-final-input input:focus {
+      border-color: var(--accent);
+      background: var(--surface);
+    }
+
+    /* Tooltip styling */
+    .tooltip-hint {
+      cursor: help;
+      border-bottom: 1px dashed var(--accent);
+      position: relative;
+    }
+
+    /* INPUTS & BADGES */
+    .code-badge {
+      font-family: var(--font-code);
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      padding: 2px 6px;
+      margin-right: 6px;
+      white-space: nowrap;
+    }
+
+    .course-name-input,
+    .grade-select,
+    .credits-input {
+      width: 100%;
+      font-family: var(--font-main);
+      font-size: 13px;
+      color: var(--text-primary);
+      font-weight: 500;
+      background: transparent;
+      border: 1px solid transparent;
+      border-radius: var(--radius-sm);
+      padding: .4rem .5rem;
+      transition: border-color .15s, background .15s;
+      outline: none;
+    }
+
+    .course-name-input:focus,
+    .grade-select:focus,
+    .credits-input:focus {
+      border-color: var(--border);
+      background: var(--surface);
+      box-shadow: 0 0 0 2px var(--accent-light);
+    }
+
+    .grade-select {
+      font-family: var(--font-code);
+      cursor: pointer;
+      appearance: none;
+      -webkit-appearance: none;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M0 0l5 6 5-6z' fill='%2394a3b8'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right .5rem center;
+      padding-right: 1.5rem;
+    }
+
+    input[type=number]::-webkit-inner-spin-button,
+    input[type=number]::-webkit-outer-spin-button {
+      -webkit-appearance: none;
+    }
+
+    .credits-input {
+      font-family: var(--font-code);
+      width: 60px;
+      text-align: center;
+      background: var(--surface);
+      border: 1px solid var(--border);
+    }
+
+    .grade-pill {
+      font-family: var(--font-code);
+      display: inline-block;
+      font-size: 12px;
+      font-weight: 700;
+      border-radius: var(--radius-sm);
+      padding: 4px 10px;
+      min-width: 44px;
+      text-align: center;
+    }
+
+    .na-pill {
+      font-size: 12px;
+      color: var(--text-muted);
+      font-style: italic;
+    }
+
+    .exclude-btn {
+      background: none;
+      border: none;
+      cursor: pointer;
+      padding: .25rem;
+      border-radius: var(--radius-sm);
+      color: var(--text-muted);
+      font-size: 15px;
+      width: 28px;
+      height: 28px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all .15s;
+      margin: 0 auto;
+    }
+
+    .exclude-btn:hover {
+      color: var(--danger);
+      background: var(--danger-light);
+    }
+
+    .exclude-btn.re-include {
+      color: #10b981;
+    }
+
+    .exclude-btn.re-include:hover {
+      color: #047857;
+      background: #d1fae5;
+    }
+
+    .sem-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 1rem 1.25rem;
+      border-top: 1px solid var(--border-light);
+      background: var(--surface-2);
+    }
+
+    .btn-add {
+      display: flex;
+      align-items: center;
+      gap: .4rem;
+      font-family: var(--font-main);
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-primary);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: .5rem 1rem;
+      cursor: pointer;
+      transition: all .15s;
+      box-shadow: var(--shadow);
+    }
+
+    .btn-add:hover {
+      border-color: var(--text-primary);
+    }
+
+    .btn-add-sem {
+      display: flex;
+      align-items: center;
+      gap: .5rem;
+      font-family: var(--font-main);
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      background: transparent;
+      border: 1px dashed var(--border);
+      border-radius: var(--radius);
+      padding: 1rem;
+      cursor: pointer;
+      transition: all .15s;
+      width: 100%;
+      justify-content: center;
+    }
+
+    .btn-add-sem:hover {
+      border-color: var(--text-primary);
+      color: var(--text-primary);
+      background: var(--surface-2);
+    }
+
+    .scale-card {
+      padding: 1.5rem;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+    }
+
+    .scale-title {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-secondary);
+      text-transform: uppercase;
+      letter-spacing: .08em;
+      margin-bottom: 1rem;
+    }
+
+    .scale-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(85px, 1fr));
+      gap: .5rem;
+    }
+
+    .scale-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: .5rem .75rem;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-light);
+      background: var(--surface-2);
+      font-family: var(--font-code);
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .header-actions {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      margin-bottom: 0.75rem;
+    }
+
+    .btn-clear {
+      background: none;
+      border: none;
+      color: var(--text-muted);
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+      text-decoration: underline;
+      padding: 0;
+      font-family: var(--font-main);
+      transition: color 0.2s;
+    }
+
+    .btn-clear:hover {
+      color: var(--danger);
+    }
+
+    .bump {
+      animation: bump .3s ease;
+    }
+
+    @keyframes bump {
+      0% {
+        transform: scale(1)
+      }
+
+      50% {
+        transform: scale(1.05)
+      }
+
+      100% {
+        transform: scale(1)
+      }
+    }
+
+    /* FOOTER / DISCLAIMER */
+    .site-footer {
+      text-align: center;
+      margin-top: 3.5rem;
+      padding-top: 1.5rem;
+      border-top: 1px solid var(--border);
+      color: var(--text-muted);
+      font-size: 12px;
+      line-height: 1.6;
+    }
+
+    .site-footer p {
+      margin-bottom: 0.5rem;
+    }
+
+    .arabic-text {
+      direction: rtl;
+    }
+
+    @media(max-width: 650px) {
+      .gpa-stats {
+        display: none;
+      }
+
+      .upload-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .header-actions {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 0.5rem;
+      }
+
+      .yw-final-input {
+        flex-direction: column;
+        align-items: stretch;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <header class="header">
+    <img src="78884035f64a58af687e56144e745024.jpg" alt="FCIS Logo" class="faculty-logo" />
+    <div class="header-badge">FCIS Offline GPA Calculator</div>
+    <h1>Academic <span>GPA Tracker</span></h1>
+    <p class="subtitle">Secure, local-only data synchronization.</p>
+    <div class="student-name" id="portalStudentName">👤 Awaiting File Import...</div>
+  </header>
+
+  <div class="upload-card">
+    <div class="header-actions">
+      <div style="font-size: 16px; font-weight: 700; color: var(--text-primary);">Data Import Module</div>
+      <button class="btn-clear" onclick="clearData()">Delete Local Data</button>
+    </div>
+
+    <div class="upload-grid">
+      <div class="upload-box">
+        <h3>1. Base GPA (Final Grades)</h3>
+        <p>Upload your <a href="https://ums.asu.edu.eg/StudentGrades" target="_blank">Final Grades Page</a> (Ctrl+S) to
+          establish your historical CGPA.</p>
+        <div class="file-input-wrapper">
+          <button class="btn-upload">Upload Final_Grades.html</button>
+          <input type="file" id="htmlFileLoader" accept=".html, .htm" />
+        </div>
+      </div>
+
+      <div class="upload-box" style="border-color: #b2cec5; background: #f0f7f5;">
+        <h3>2. Predictor (Yearwork)</h3>
+        <p>Upload your <a href="https://ums.asu.edu.eg/YearWorkGradesForStudent" target="_blank">Yearwork Page</a>
+          (Ctrl+S) to preview ongoing courses.</p>
+        <div class="file-input-wrapper">
+          <button class="btn-upload secondary">Upload Yearwork.html</button>
+          <input type="file" id="yearworkFileLoader" accept=".html, .htm" />
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="container">
+
+    <div class="gpa-card">
+      <div>
+        <div class="gpa-main">
+          <span class="gpa-value" id="gpaValue">0.00</span>
+          <span class="gpa-denom">/ 4.00</span>
+        </div>
+        <div
+          style="margin-top:.5rem; font-size:12px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em; color:rgba(255,255,255,0.8)">
+          Cumulative GPA Preview</div>
+      </div>
+      <div class="gpa-meta">
+        <div class="gpa-letter" id="gpaLetter">–</div>
+        <div class="gpa-standing" id="gpaStanding">–</div>
+      </div>
+      <div class="gpa-stats">
+        <div class="stat-box"><span class="stat-num" id="totalCredits">0 / 0</span><span class="stat-label">Earned / GPA
+            Hrs</span></div>
+        <div class="stat-box"><span class="stat-num" id="totalCourses">0</span><span class="stat-label">Courses</span>
+        </div>
+        <div class="stat-box"><span class="stat-num" id="totalSems">0</span><span class="stat-label">Terms</span></div>
+      </div>
+      <div class="gpa-bar-wrap">
+        <div class="gpa-bar" id="gpaBar" style="width:0%"></div>
+      </div>
+    </div>
+
+    <div class="retake-banner" id="retakeBanner" style="display:none">
+      <div class="retake-banner-header" onclick="toggleRetakeDetails()">
+        <div class="retake-header-left">
+          <span class="retake-banner-icon">✨</span>
+          <span id="retakeBannerTitle"></span>
+        </div>
+        <span class="retake-chevron">▾</span>
+      </div>
+      <div class="retake-banner-details" id="retakeBannerDetails" onclick="event.stopPropagation()"></div>
+    </div>
+
+    <div id="semestersWrap"></div>
+    <button class="btn-add-sem" onclick="addSemester()">+ Initialize Custom Term</button>
+
+    <div class="scale-card">
+      <div class="scale-title">System Grade Mapping Scale</div>
+      <div class="scale-grid" id="scaleGrid"></div>
+    </div>
+
+    <footer class="site-footer">
+      <div class="arabic-text">
+        <p><strong>تنويه:</strong> تم تصميم هذا الموقع كأداة مساعدة بواسطة <strong>مصطفى محمد OSOS (دفعة
+            2028)</strong>.</p>
+        <p>هذا مشروع شخصي ومستقل تماماً، وليس له أي صفة رسمية أو ارتباط بإدارة جامعة عين شمس أو بوابتها الإلكترونية. لا
+          أدعي أي حقوق ملكية للبوابة الرسمية، وجميع البيانات تظل محلية على جهازك الشخصي لضمان الخصوصية.</p>
+      </div>
+    </footer>
+
+  </div>
+
+  <script>
+    const GRADES = { 'A+': 4.0, 'A': 4.0, 'A-': 3.7, 'B+': 3.3, 'B': 3.0, 'B-': 2.7, 'C+': 2.3, 'C': 2.0, 'C-': 1.7, 'D+': 1.3, 'D': 1.0, 'D-': 0.7, 'F': 0.0 };
+    const GC = {
+      'A+': { bg: '#f0fdf4', color: '#166534', border: '#bbf7d0' }, 'A': { bg: '#f0fdf4', color: '#166534', border: '#bbf7d0' },
+      'A-': { bg: '#f0fdf4', color: '#166534', border: '#bbf7d0' }, 'B+': { bg: '#f0f9ff', color: '#0369a1', border: '#bae6fd' },
+      'B': { bg: '#f0f9ff', color: '#0369a1', border: '#bae6fd' }, 'B-': { bg: '#f0f9ff', color: '#0369a1', border: '#bae6fd' },
+      'C+': { bg: '#fefce8', color: '#b45309', border: '#fde68a' }, 'C': { bg: '#fefce8', color: '#b45309', border: '#fde68a' },
+      'C-': { bg: '#fff7ed', color: '#c2410c', border: '#fed7aa' }, 'D+': { bg: '#fef2f2', color: '#b91c1c', border: '#fecaca' },
+      'D': { bg: '#fef2f2', color: '#b91c1c', border: '#fecaca' }, 'D-': { bg: '#fef2f2', color: '#b91c1c', border: '#fecaca' },
+      'F': { bg: '#fef2f2', color: '#991b1b', border: '#fca5a5' }
+    };
+
+    let semesters = [];
+    let manualExcludes = new Set();
+    let nextSemId = 1, nextCourseId = 1;
+    let openProjCards = new Set();
+
+    // ── DATA PERSISTENCE (LOCAL STORAGE) ──
+    function saveData() {
+      const data = {
+        semesters: semesters,
+        studentName: document.getElementById('portalStudentName').textContent,
+        manualExcludes: Array.from(manualExcludes),
+        nextSemId: nextSemId,
+        nextCourseId: nextCourseId
+      };
+      localStorage.setItem('fcis_gpa_terminal', JSON.stringify(data));
+    }
+
+    function loadData() {
+      const saved = localStorage.getItem('fcis_gpa_terminal');
+      if (saved) {
+        try {
+          const data = JSON.parse(saved);
+          semesters = data.semesters || [];
+          if (data.studentName) {
+            document.getElementById('portalStudentName').textContent = data.studentName;
+          }
+          manualExcludes = new Set(data.manualExcludes || []);
+          nextSemId = data.nextSemId || 1;
+          nextCourseId = data.nextCourseId || 1;
+        } catch (e) {
+          console.error("Could not load saved data", e);
+        }
+      }
+    }
+
+    function clearData() {
+      if (confirm("Are you sure you want to purge all local data? This cannot be undone.")) {
+        localStorage.removeItem('fcis_gpa_terminal');
+        semesters = [];
+        manualExcludes.clear();
+        openProjCards.clear();
+        nextSemId = 1;
+        nextCourseId = 1;
+        document.getElementById('portalStudentName').textContent = "👤 Awaiting File Import...";
+        renderAll();
+      }
+    }
+
+    function mapScoreToGrade(score) {
+      if (score >= 90) return 'A+';
+      if (score >= 85) return 'A';
+      if (score >= 80) return 'A-';
+      if (score >= 75) return 'B+';
+      if (score >= 70) return 'B';
+      if (score >= 65) return 'B-';
+      if (score >= 60) return 'C+';
+      if (score >= 56) return 'C';
+      if (score >= 53) return 'C-';
+      if (score >= 50) return 'D';
+      return 'F';
+    }
+
+    // ── FINAL GRADES FILE UPLOAD LISTENER ──
+    document.getElementById('htmlFileLoader').addEventListener('change', function (event) {
+      const file = event.target.files[0];
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = function (e) {
+        const doc = new DOMParser().parseFromString(e.target.result, 'text/html');
+        const data = scrapeASUPageDOM(doc);
+
+        if (data.semesters && data.semesters.length > 0) {
+          const projected = semesters.filter(s => s.isProjected);
+          semesters = [...projected, ...data.semesters];
+
+          if (data.studentName) {
+            document.getElementById('portalStudentName').textContent = "👤 " + data.studentName;
+          }
+          manualExcludes.clear();
+          renderAll();
+        } else {
+          alert("System Error: No structural grade data detected in the uploaded file.");
+        }
+      };
+      reader.readAsText(file);
+    });
+
+    // ── YEARWORK FILE UPLOAD LISTENER ──
+    document.getElementById('yearworkFileLoader').addEventListener('change', function (event) {
+      const file = event.target.files[0];
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = function (e) {
+        const doc = new DOMParser().parseFromString(e.target.result, 'text/html');
+        const data = scrapeYearworkDOM(doc);
+
+        if (data.semesters && data.semesters.length > 0) {
+          const finalized = semesters.filter(s => !s.isProjected);
+          semesters = [...data.semesters, ...finalized];
+
+          if (data.studentName && document.getElementById('portalStudentName').textContent.includes('Awaiting')) {
+            document.getElementById('portalStudentName').textContent = "👤 " + data.studentName;
+          }
+          renderAll();
+        } else {
+          alert("System Error: Could not locate active ongoing term cards.");
+        }
+      };
+      reader.readAsText(file);
+    });
+
+    // ── SCRAPERS ──
+    function scrapeASUPageDOM(doc) {
+      let scraped = [];
+      let nameNode = doc.querySelector('.header-user a');
+      let studentName = nameNode ? nameNode.textContent.trim() : "FCIS Student";
+
+      let faqItems = doc.querySelectorAll('.faq-item');
+      faqItems.forEach((faq, idx) => {
+        let titleBtn = faq.querySelector('.faq-title button');
+        let rawTitle = titleBtn ? titleBtn.textContent.replace(/\s+/g, ' ').trim() : `Semester ${idx + 1}`;
+        let termLabel = rawTitle.split('[')[0].replace(/^\d+\s*/, '').trim() || `Semester ${idx + 1}`;
+
+        let yearAccordion = faq.closest('.academic-year-accordion');
+        if (yearAccordion) {
+          let yearSpan = yearAccordion.querySelector('.academic-year-header span');
+          if (yearSpan && yearSpan.textContent) {
+            termLabel = `${yearSpan.textContent.trim()} - ${termLabel}`;
+          }
+        }
+
+        let courses = [];
+        let courseBlocks = faq.querySelectorAll('.price-table-box2');
+
+        courseBlocks.forEach((block, cIdx) => {
+          let titleNode = block.querySelector('h5');
+          let titleText = titleNode ? titleNode.textContent : "";
+
+          let code = "N/A";
+          let name = "Unknown Course";
+          let match = titleText.match(/\[(.*?)\]\s*(.*)/);
+          if (match) { code = match[1].trim(); name = match[2].trim(); }
+          else { name = titleText.replace("Course:", "").trim(); }
+
+          let hours = 0; let grade = '';
+          let detailsRows = block.querySelectorAll('.row');
+          detailsRows.forEach(r => {
+            let labelNode = r.querySelector('h5');
+            let valNode = r.querySelector('p');
+            if (labelNode && valNode) {
+              let label = labelNode.textContent.toLowerCase();
+              let val = valNode.textContent.trim().toUpperCase();
+              if (label.includes('hours')) hours = parseFloat(val) || 0;
+              if (label.includes('grade')) {
+                grade = val;
+                if (grade === 'راسب' || grade === 'ر') grade = 'F';
+                if (grade === 'ناجح' || grade === 'ن') grade = 'P';
+              }
+            }
+          });
+
+          if (grade) {
+            courses.push({ id: Date.now() + cIdx + (idx * 100), code, name, hours, grade });
+          }
+        });
+
+        if (courses.length > 0) {
+          scraped.push({ id: nextSemId++, label: termLabel, courses: courses, isProjected: false });
+        }
+      });
+
+      return { semesters: scraped, studentName: studentName };
+    }
+
+    function scrapeYearworkDOM(doc) {
+      let scraped = [];
+      let nameNode = doc.querySelector('.header-user a');
+      let studentName = nameNode ? nameNode.textContent.trim() : "FCIS Student";
+
+      let yearHeader = doc.querySelector('.sidebar-title');
+      let baseYearLabel = yearHeader ? yearHeader.textContent.replace('Grades of year :', '').trim() : "Current Year";
+
+      let faqItems = doc.querySelectorAll('.faq-item');
+      if (faqItems.length === 0) return { semesters: [], studentName };
+
+      let activeFaq = faqItems[faqItems.length - 1];
+
+      let titleBtn = activeFaq.querySelector('.faq-title button');
+      let rawTitle = titleBtn ? titleBtn.textContent.replace(/\s+/g, ' ').trim() : `Semester`;
+      let termLabel = rawTitle.replace(/^\d+\s*/, '').trim();
+
+      let courses = [];
+      let courseBlocks = activeFaq.querySelectorAll('.price-table-box2');
+
+      courseBlocks.forEach((block, cIdx) => {
+        let titleNode = block.querySelector('span');
+        let name = titleNode ? titleNode.textContent.trim() : "Unknown Course";
+
+        let earnedMarks = 0;
+        let maxMarks = 0;
+        let breakdown = [];
+
+        let listItems = block.querySelectorAll('ul li');
+        listItems.forEach(li => {
+          let text = li.textContent.replace(/\s+/g, ' ').trim();
+          let parts = text.split(':');
+          if (parts.length > 1) {
+            let catPart = parts[0].trim();
+            let scorePart = parts[1].trim();
+            let scores = scorePart.split('/');
+            if (scores.length === 2) {
+              earnedMarks += parseFloat(scores[0]) || 0;
+              maxMarks += parseFloat(scores[1]) || 0;
+              breakdown.push(`${catPart}: ${scores[0]} / ${scores[1]}`);
+            }
+          }
+        });
+
+        courses.push({
+          id: Date.now() + cIdx,
+          code: 'YW',
+          name: name,
+          hours: 3,
+          grade: mapScoreToGrade(earnedMarks),
+          yearworkEarned: earnedMarks,
+          yearworkMax: maxMarks,
+          yearworkBreakdown: breakdown.join('\n'),
+          expectedFinal: ''
+        });
+      });
+
+      if (courses.length > 0) {
+        scraped.push({
+          id: nextSemId++,
+          label: `Active Term: ${baseYearLabel} - ${termLabel}`,
+          courses: courses,
+          isProjected: true
+        });
+      }
+
+      return { semesters: scraped, studentName: studentName };
+    }
+
+    // ── RETAKE DETECTION & GPA CALCULATION ──
+    function computeSuperseded() {
+      const seen = new Map();
+      const superseded = new Set();
+      semesters.forEach((sem) => {
+        sem.courses.forEach(c => {
+          const key = c.name.trim().toUpperCase().replace(/\s+/g, '');
+          if (seen.has(key)) {
+            superseded.add(c.id);
+          } else {
+            seen.set(key, c.id);
+          }
+        });
+      });
+      return superseded;
+    }
+
+    function isGraded(g) { return GRADES.hasOwnProperty(g); }
+
+    function calcCumulative(superseded) {
+      let pts = 0, hrs = 0, earned = 0, count = 0;
+      semesters.forEach(sem => {
+        sem.courses.forEach(c => {
+          if (superseded.has(c.id)) return;
+          if (manualExcludes.has(c.id)) return;
+
+          let isG = isGraded(c.grade);
+          let isPass = c.grade === 'P';
+
+          if (!isG && !isPass) return;
+          if (c.hours <= 0) return;
+
+          count++;
+
+          if (isPass || (isG && GRADES[c.grade] > 0)) {
+            earned += c.hours;
+          }
+
+          if (isG) {
+            pts += GRADES[c.grade] * c.hours;
+            hrs += c.hours;
+          }
+        });
+      });
+      return { gpa: hrs > 0 ? pts / hrs : 0, credits: hrs, earned: earned, count };
+    }
+
+    function calcSemGPA(sem, superseded) {
+      let pts = 0, hrs = 0;
+      sem.courses.forEach(c => {
+        if (superseded.has(c.id)) return;
+        if (manualExcludes.has(c.id)) return;
+        if (!isGraded(c.grade) || c.hours <= 0) return;
+        pts += GRADES[c.grade] * c.hours;
+        hrs += c.hours;
+      });
+      return hrs > 0 ? pts / hrs : 0;
+    }
+
+    function getLetterAndStanding(gpa, count) {
+      if (!count) return { letter: '–', standing: 'No courses yet' };
+      if (gpa >= 3.9) return { letter: 'A+', standing: 'Summa Cum Laude' };
+      if (gpa >= 3.7) return { letter: 'A', standing: 'Magna Cum Laude' };
+      if (gpa >= 3.5) return { letter: 'A-', standing: 'Cum Laude' };
+      if (gpa >= 3.3) return { letter: 'B+', standing: 'High Honors' };
+      if (gpa >= 3.0) return { letter: 'B', standing: 'Honors' };
+      if (gpa >= 2.7) return { letter: 'B-', standing: 'Good Standing' };
+      if (gpa >= 2.3) return { letter: 'C+', standing: 'Satisfactory' };
+      if (gpa >= 2.0) return { letter: 'C', standing: 'Satisfactory' };
+      if (gpa >= 1.7) return { letter: 'C-', standing: 'Below Average' };
+      if (gpa >= 1.3) return { letter: 'D+', standing: 'Probation Risk' };
+      if (gpa >= 1.0) return { letter: 'D', standing: 'Academic Probation' };
+      if (gpa >= 0.7) return { letter: 'D-', standing: 'Academic Probation' };
+      return { letter: 'F', standing: 'Failing Standing' };
+    }
+
+    function semGPAColor(g) {
+      if (g >= 3.5) return GC['A'];
+      if (g >= 3.0) return GC['B+'];
+      if (g >= 2.5) return GC['B-'];
+      if (g >= 2.0) return GC['C+'];
+      if (g >= 1.5) return GC['C-'];
+      if (g >= 1.0) return GC['D'];
+      return GC['F'];
+    }
+
+    function updateGPA() {
+      const superseded = computeSuperseded();
+      const { gpa, credits, earned, count } = calcCumulative(superseded);
+
+      const gpaEl = document.getElementById('gpaValue');
+      const prev = parseFloat(gpaEl.textContent);
+      gpaEl.textContent = gpa.toFixed(2);
+      if (Math.abs(gpa - prev) > 0.005) {
+        gpaEl.classList.remove('bump'); void gpaEl.offsetWidth; gpaEl.classList.add('bump');
+      }
+
+      let earnedStr = earned % 1 === 0 ? earned : earned.toFixed(1);
+      let credStr = credits % 1 === 0 ? credits : credits.toFixed(1);
+      document.getElementById('totalCredits').textContent = `${earnedStr} / ${credStr}`;
+
+      document.getElementById('totalCourses').textContent = count;
+      document.getElementById('totalSems').textContent = semesters.length;
+      document.getElementById('gpaBar').style.width = ((gpa / 4) * 100).toFixed(1) + '%';
+
+      const { letter, standing } = getLetterAndStanding(gpa, count);
+      const lEl = document.getElementById('gpaLetter');
+      document.getElementById('gpaLetter').textContent = count ? letter : '–';
+      document.getElementById('gpaStanding').textContent = count ? standing : 'No courses yet';
+      const accentMap = { A: '#10b981', B: '#34d399', C: '#fbbf24', D: '#fb923c', F: '#ef4444' };
+      lEl.style.color = accentMap[letter[0]] || '#ffffff';
+      const barMap = {
+        A: '#10b981', B: '#34d399', C: '#fbbf24', D: '#fb923c', F: '#ef4444'
+      };
+      document.getElementById('gpaBar').style.background = barMap[letter[0]] || barMap.A;
+
+      semesters.forEach(sem => {
+        const badge = document.getElementById('semBadge_' + sem.id);
+        if (!badge) return;
+        const sg = calcSemGPA(sem, superseded);
+        const col = semGPAColor(sg);
+        badge.textContent = sg.toFixed(2);
+        badge.style.background = col.bg;
+        badge.style.color = col.color;
+        badge.style.border = '1px solid ' + col.border;
+      });
+
+      updateRetakeBanner(superseded);
+      saveData();
+    }
+
+    function toggleRetakeDetails() {
+      const banner = document.getElementById('retakeBanner');
+      banner.classList.toggle('open');
+    }
+
+    function updateRetakeBanner(superseded) {
+      const banner = document.getElementById('retakeBanner');
+      if (superseded.size === 0) {
+        banner.style.display = 'none';
+        return;
+      }
+      const retakeInfo = [];
+      const seen = new Map();
+      semesters.forEach(sem => {
+        sem.courses.forEach(c => {
+          const key = c.name.trim().toUpperCase().replace(/\s+/g, '');
+          if (!seen.has(key)) {
+            seen.set(key, { name: c.name, sem: sem.label, grade: c.grade });
+          } else if (superseded.has(c.id)) {
+            retakeInfo.push({ name: c.name, old: c.grade, new: seen.get(key).grade });
+          }
+        });
+      });
+      const parts = retakeInfo.map(r =>
+        `<li style="margin-bottom: 0.25rem;"><strong>${r.name}</strong> (${r.old} → ${r.new})</li>`
+      ).join('');
+
+      document.getElementById('retakeBannerTitle').innerText = `${superseded.size} Conflict(s) Resolved`;
+      document.getElementById('retakeBannerDetails').innerHTML = `Earlier failure/lower attempts replaced by newer term records:<ul style="margin-top:0.5rem; margin-left:1.5rem;">${parts}</ul>`;
+      banner.style.display = 'flex';
+    }
+
+    function renderAll() {
+      const superseded = computeSuperseded();
+      const wrap = document.getElementById('semestersWrap');
+      wrap.innerHTML = semesters.map(sem => renderSemCard(sem, superseded)).join('');
+      updateGPA();
+    }
+
+    function toggleProjCard(id) {
+      const card = document.getElementById('projCard_' + id);
+      if (!card) return;
+      if (card.classList.contains('open')) {
+        card.classList.remove('open');
+        openProjCards.delete(id);
+      } else {
+        card.classList.add('open');
+        openProjCards.add(id);
+      }
+      const semBody = card.closest('.sem-body');
+      if (semBody) semBody.style.maxHeight = semBody.scrollHeight + 'px';
+    }
+
+    function renderSemCard(sem, superseded) {
+      const sg = calcSemGPA(sem, superseded);
+      const col = semGPAColor(sg);
+      const headerClass = sem.isProjected ? "sem-header projected-header" : "sem-header";
+
+      let bodyHtml = '';
+      if (sem.isProjected) {
+        const rows = sem.courses.map(c => renderProjectedCourseCard(sem.id, c, superseded)).join('');
+        // No Add button for yearwork to prevent empty uneditable blocks
+        bodyHtml = `
+      <div class="projected-list" id="semTbody_${sem.id}">
+        ${rows}
+      </div>`;
+      } else {
+        const rows = sem.courses.map(c => renderCourseRow(sem.id, c, superseded)).join('');
+        bodyHtml = `
+      <table class="courses-table">
+        <thead>
+          <tr>
+            <th>Course</th>
+            <th>Grade</th>
+            <th>Cr</th>
+            <th>Pts</th>
+            <th style="text-align:center">–</th>
+          </tr>
+        </thead>
+        <tbody id="semTbody_${sem.id}">${rows}</tbody>
+      </table>
+      <div class="sem-footer">
+        <button class="btn-add" onclick="addCourseToSem(${sem.id})">+ Add Course</button>
+      </div>`;
+      }
+
+      return `
+  <div class="sem-card" id="semCard_${sem.id}" style="margin-bottom: 1.5rem;">
+    <div class="${headerClass}" onclick="toggleSem(${sem.id})">
+      <span class="sem-dot"></span>
+      <span class="sem-title">${sem.label}</span>
+      <span class="sem-gpa-badge grade-pill" id="semBadge_${sem.id}"
+        style="background:${col.bg};color:${col.color};border:1px solid ${col.border}">
+        ${sg.toFixed(2)}
+      </span>
+      <span class="sem-toggle">▾</span>
+    </div>
+    <div class="sem-body" id="semBody_${sem.id}" style="max-height:2000px">
+      ${bodyHtml}
+    </div>
+  </div>`;
+    }
+
+    function renderProjectedCourseCard(semId, c, superseded) {
+      if (!superseded) superseded = computeSuperseded();
+      const isSuperseded = superseded.has(c.id);
+
+      const col = GC[c.grade];
+      const pillHtml = col
+        ? `<span class="grade-pill" style="background:${col.bg};color:${col.color};border:1px solid ${col.border}">${c.grade}</span>`
+        : `<span class="na-pill">${c.grade === 'P' ? 'Pass' : 'N/A'}</span>`;
+
+      const supersededLabel = isSuperseded ? `<span class="superseded-label" style="margin: 0;">replaced</span>` : '';
+      const cardClass = isSuperseded ? 'proj-card superseded' : 'proj-card';
+      const disabled = isSuperseded ? 'disabled style="pointer-events:none"' : '';
+
+      let predictorHtml = '';
+      if (c.yearworkMax !== undefined) {
+        let remaining = 100 - c.yearworkMax;
+        let totalScore = c.yearworkEarned + (parseFloat(c.expectedFinal) || 0);
+        let needed = Math.max(0, 60 - c.yearworkEarned);
+        let neededText = needed > 0 ? `Need ${needed} to pass` : `Passed!`;
+        let neededColor = needed > 0 ? `var(--danger)` : `var(--accent-dark)`;
+        let tooltipText = c.yearworkBreakdown ? c.yearworkBreakdown.replace(/"/g, '&quot;') : '';
+
+        predictorHtml = `
+      <div class="yw-banner">
+        <div style="display: flex; width: 100%; justify-content: space-between; align-items: center; margin-bottom: 0.25rem;">
+            <div class="yw-stat" title="${tooltipText}">
+              Earned: <strong class="tooltip-hint" style="font-size: 15px;">${c.yearworkEarned}</strong> / ${c.yearworkMax}
+            </div>
+            <div class="yw-stat">Target: <strong style="color:${neededColor}">${neededText}</strong></div>
+        </div>
+        <div class="yw-final-input">
+          <div style="display:flex; align-items:center; gap: 8px; flex-wrap: wrap;">
+            <div>Final Exam:</div>
+            <input type="text" inputmode="numeric" placeholder="/ ${remaining}" value="${c.expectedFinal}" 
+                 style="width: 50px;"
+                 oninput="this.value = this.value.replace(/[^0-9]/g, '');"
+                 onchange="updateExpectedFinal(${semId}, ${c.id}, this.value, ${c.yearworkEarned})"
+                 onkeydown="if(event.key === 'Enter') this.blur();" ${disabled} />
+            <span style="font-family: var(--font-code); font-size: 14px;">= <strong>${totalScore}</strong></span>
+            <span class="grade-pill" style="background:${col.bg};color:${col.color};border:1px solid ${col.border}; padding: 2px 6px; min-width: 30px; margin-left: 4px;">${c.grade}</span>
+          </div>
+          <div style="display:flex; align-items:center; gap: 6px;">
+            <label style="font-size: 10px; font-weight: 700; text-transform: uppercase; color: var(--text-secondary);">Credits:</label>
+             <input class="credits-input" type="text" inputmode="numeric" value="${c.hours}" ${disabled} 
+                style="width: 40px; padding: 4px; font-size: 13px;"
+                oninput="this.value = this.value.replace(/[^0-9.]/g, '');"
+                onchange="updateCourseCredits(${semId},${c.id},parseFloat(this.value)||0)"
+                onkeydown="if(event.key === 'Enter') this.blur();" />
+          </div>
+        </div>
+      </div>
+    `;
+      }
+
+      return `
+  <div class="${cardClass} ${openProjCards.has(c.id) ? 'open' : ''}" id="projCard_${c.id}">
+    <div class="proj-header" onclick="toggleProjCard(${c.id})">
+       <div class="proj-title-area">
+           <span class="proj-title">${c.name || 'Expected Course'}</span>
+           ${supersededLabel}
+       </div>
+       <div style="display:flex; flex-direction:column; align-items:center; gap: 8px;">
+           ${pillHtml}
+           <span class="proj-chevron">▾</span>
+       </div>
+    </div>
+    <div class="proj-body">
+       ${predictorHtml}
+    </div>
+  </div>`;
+    }
+
+    function renderCourseRow(semId, c, superseded) {
+      if (!superseded) superseded = computeSuperseded();
+      const isSuperseded = superseded.has(c.id);
+      const isManual = manualExcludes.has(c.id);
+
+      const pts = isGraded(c.grade) && c.hours > 0
+        ? (GRADES[c.grade] * c.hours).toFixed(1) : null;
+      const col = GC[c.grade];
+      const pillHtml = col
+        ? `<span class="grade-pill" style="background:${col.bg};color:${col.color};border:1px solid ${col.border}">${pts || c.grade}</span>`
+        : `<span class="na-pill">${c.grade === 'P' ? 'Pass' : 'N/A'}</span>`;
+
+      const gradeOptions = [...Object.keys(GRADES), 'P'].map(g =>
+        `<option value="${g}" ${g === c.grade ? 'selected' : ''}>${g === 'P' ? 'Pass' : g}</option>`
+      ).join('');
+
+      const supersededLabel = isSuperseded ? `<span class="superseded-label">replaced</span>` : '';
+
+      let btnTitle, btnContent, btnClass;
+      if (isSuperseded) {
+        btnTitle = 'Automatically removed — course retaken later';
+        btnContent = '🔄';
+        btnClass = 'exclude-btn';
+      } else if (isManual) {
+        btnTitle = 'Re-include in GPA';
+        btnContent = '↩';
+        btnClass = 'exclude-btn re-include';
+      } else {
+        btnTitle = 'Exclude from GPA';
+        btnContent = '✕';
+        btnClass = 'exclude-btn';
+      }
+
+      const rowClass = isSuperseded ? 'course-row superseded'
+        : isManual ? 'course-row manually-excluded'
+          : 'course-row';
+
+      const disabled = isSuperseded ? 'disabled style="pointer-events:none"' : '';
+
+      return `<tr class="${rowClass}" id="row_${c.id}">
+    <td>
+      <span class="code-badge">${c.code}</span>
+      <input class="course-name-input" type="text" style="display:inline;width:calc(100% - 85px)"
+        value="${c.name}" ${disabled}
+        onchange="updateCourseName(${semId},${c.id},this.value)" />
+      ${supersededLabel}
+    </td>
+    <td style="width:80px">
+      <select class="grade-select" ${disabled}
+        onchange="updateCourseGrade(${semId},${c.id},this.value)">${gradeOptions}</select>
+    </td>
+    <td style="width:70px">
+      <input class="credits-input" type="text" inputmode="numeric" pattern="[0-9]*"
+        value="${c.hours}" ${disabled}
+        oninput="this.value = this.value.replace(/[^0-9.]/g, '');"
+        onchange="updateCourseCredits(${semId},${c.id},parseFloat(this.value)||0)"
+        onkeydown="if(event.key === 'Enter') this.blur();" title="Adjust default credit hours if necessary" />
+    </td>
+    <td style="width:70px">${pillHtml}</td>
+    <td style="width:40px;text-align:center">
+      <button class="${btnClass}" title="${btnTitle}"
+        onclick="${isSuperseded ? '' : `toggleManualExclude(${semId},${c.id})`}"
+        ${isSuperseded ? 'style="cursor:default"' : ''}>
+        ${btnContent}
+      </button>
+    </td>
+  </tr>`;
+    }
+
+    function updateExpectedFinal(semId, courseId, finalVal, earnedYw) {
+      const sem = semesters.find(s => s.id === semId);
+      const c = sem.courses.find(c => c.id === courseId);
+      c.expectedFinal = finalVal;
+
+      let finalScore = parseFloat(finalVal) || 0;
+      let totalScore = earnedYw + finalScore;
+
+      c.grade = mapScoreToGrade(totalScore);
+
+      const superseded = computeSuperseded();
+      document.getElementById('projCard_' + courseId).outerHTML = renderProjectedCourseCard(semId, c, superseded);
+      updateGPA();
+    }
+
+    function toggleSem(semId) {
+      const card = document.getElementById('semCard_' + semId);
+      const body = document.getElementById('semBody_' + semId);
+      card.classList.toggle('collapsed');
+      if (!card.classList.contains('collapsed'))
+        body.style.maxHeight = body.scrollHeight + 'px';
+    }
+
+    function toggleManualExclude(semId, courseId) {
+      if (manualExcludes.has(courseId)) manualExcludes.delete(courseId);
+      else manualExcludes.add(courseId);
+
+      const sem = semesters.find(s => s.id === semId);
+      const superseded = computeSuperseded();
+      const c = sem.courses.find(c => c.id === courseId);
+
+      if (sem.isProjected) {
+        document.getElementById('projCard_' + courseId).outerHTML = renderProjectedCourseCard(semId, c, superseded);
+      } else {
+        document.getElementById('row_' + courseId).outerHTML = renderCourseRow(semId, c, superseded);
+      }
+      updateGPA();
+    }
+
+    function updateCourseName(semId, courseId, val) {
+      const sem = semesters.find(s => s.id === semId);
+      const c = sem.courses.find(c => c.id === courseId);
+      if (c) c.name = val;
+      saveData();
+    }
+
+    function updateCourseGrade(semId, courseId, val) {
+      const sem = semesters.find(s => s.id === semId);
+      const c = sem.courses.find(c => c.id === courseId);
+      c.grade = val;
+      const superseded = computeSuperseded();
+
+      if (sem.isProjected) {
+        document.getElementById('projCard_' + courseId).outerHTML = renderProjectedCourseCard(semId, c, superseded);
+      } else {
+        document.getElementById('row_' + courseId).outerHTML = renderCourseRow(semId, c, superseded);
+      }
+      updateGPA();
+    }
+
+    function updateCourseCredits(semId, courseId, val) {
+      const sem = semesters.find(s => s.id === semId);
+      const c = sem.courses.find(c => c.id === courseId);
+      c.hours = val;
+      const superseded = computeSuperseded();
+
+      if (sem.isProjected) {
+        document.getElementById('projCard_' + courseId).outerHTML = renderProjectedCourseCard(semId, c, superseded);
+      } else {
+        document.getElementById('row_' + courseId).outerHTML = renderCourseRow(semId, c, superseded);
+      }
+      updateGPA();
+    }
+
+    function addCourseToSem(semId) {
+      const sem = semesters.find(s => s.id === semId);
+      const newC = { id: nextCourseId++, code: 'NEW', name: 'New Course', hours: 3, grade: 'B' };
+      sem.courses.push(newC);
+      const superseded = computeSuperseded();
+
+      if (sem.isProjected) {
+        document.getElementById('semTbody_' + semId).insertAdjacentHTML('beforeend', renderProjectedCourseCard(semId, newC, superseded));
+      } else {
+        document.getElementById('semTbody_' + semId).insertAdjacentHTML('beforeend', renderCourseRow(semId, newC, superseded));
+      }
+      updateGPA();
+    }
+
+    function addSemester() {
+      const label = prompt('Semester name:', 'New Semester');
+      if (!label) return;
+      const sem = { id: nextSemId++, label, courses: [], isProjected: false };
+      semesters.unshift(sem);
+      renderAll();
+    }
+
+    function buildScaleGrid() {
+      let scaleHtml = Object.entries(GRADES).map(([g, p]) => {
+        const c = GC[g];
+        return `<div class="scale-item" style="background:${c.bg};border-color:${c.border}">
+      <span class="scale-grade" style="color:${c.color}">${g}</span>
+      <span class="scale-points" style="color:${c.color};opacity:.7">${p.toFixed(1)}</span>
+    </div>`;
+      }).join('');
+
+      scaleHtml += `<div style="grid-column: 1 / -1; font-size: 11px; color: var(--text-secondary); margin-top: 8px; line-height: 1.4;">
+    <strong>Auto-Grade Bounds:</strong> A+ (90-100), A (85-89), A- (80-84), B+ (75-79), B (70-74), B- (65-69), C+ (60-64), C (56-59), C- (53-55), D (50-52).
+  </div>`;
+
+      document.getElementById('scaleGrid').innerHTML = scaleHtml;
+    }
+
+    // ── INITIALIZATION ──
+    loadData();
+    buildScaleGrid();
+    renderAll();
+  </script>
+</body>
+
+</html>
